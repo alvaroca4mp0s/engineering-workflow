@@ -291,7 +291,7 @@ engineering-workflow init /path/to/project
 
 The target must already be a git repo (`git init` it first if not — this
 tool never creates one for you). This creates `AGENTS.md`, `CLAUDE.md`,
-and `.engineering-workflow/{VERSION,methodology/OVERVIEW.md,methodology/RISK-MODEL.md,workflow.config.json,.gitignore,HANDOFF.md}`.
+`RUNBOOK.md`, and `.engineering-workflow/{VERSION,methodology/OVERVIEW.md,methodology/RISK-MODEL.md,workflow.config.json,.gitignore,HANDOFF.md}`.
 The methodology docs are a real vendored copy, not a reference back to the
 clone — `AGENTS.md`/`CLAUDE.md` point at them locally, so the project
 stays followable even where `engineering-workflow` was never installed.

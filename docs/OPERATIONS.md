@@ -33,6 +33,10 @@ What it creates, if not already present:
   match) — idempotent, never duplicates an entry already present.
 - `AGENTS.md` — Codex-facing instructions
 - `CLAUDE.md` — Claude Code-facing instructions
+- `RUNBOOK.md` — operate / sensors / fault table / recover, for a person
+  with no agent available (see `OVERVIEW.md`). Project-owned: created once
+  from `templates/RUNBOOK.md.template`, never overwritten. Delete it if the
+  project is never operated — note that re-running init recreates it.
 - `.engineering-workflow/HANDOFF.md` — an initial handoff note
 
 ### What's tracked in git, and what isn't

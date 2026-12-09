@@ -1,0 +1,37 @@
+# Runbook
+
+Written for a person with no agent or LLM available. If this project is
+never deployed or operated, delete this file.
+
+## Operate
+
+| Action | Command |
+|---|---|
+| Start | |
+| Stop | |
+| Status | |
+| Logs | |
+
+## Sensors
+
+Commands that tell you whether a part of the system is healthy.
+
+| Sensor | Command | Normal range |
+|---|---|---|
+| | | |
+
+## Fault table
+
+The code emits these codes literally in logs and errors: grep the code
+you see, find its row here. Suggested format: `E-<AREA>-<NNN>` (the prefix
+is declared in `AGENTS.md`).
+
+| Code | Symptom | Sensor | Probable cause | Action |
+|---|---|---|---|---|
+| | | | | |
+
+## Recover
+
+- Backup:
+- Restore:
+- Roll back to the previous version:
