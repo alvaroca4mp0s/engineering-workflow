@@ -9,15 +9,15 @@
 
 # Handoff
 
-- Generated at: 2026-11-11T20:50:37Z
-- Stage: handoff
-- Risk: LOW
-- Git branch: main
-- Git HEAD: 3a0a799
+- Generated at: 2026-12-09T02:53:42Z
+- Stage: commit
+- Risk: MEDIUM
+- Git branch: feat/ew-meth-01
+- Git HEAD: 4d4c7a0
 
 ## Note
 
-EW-GOV-01A y EW-GOV-01B mergeados a main (3a0a799). Push completado. stash@{0} (INFORME.md) preservado. Sin trabajo pendiente.
+EW-METH-01 implemented on branch feat/ew-meth-01 (4d4c7a0), VERIFY PASS clean. Design: docs/designs/EW-METH-01-explicit-purposes.md. Self-review (deslop) done; 1 finding accepted and fixed. PENDING: push — this machine has no GitHub write access (no SSH key, no gh); push from another machine and merge to main. Pending finding (pre-existing, out of scope): unchecked cp of vendored methodology in init-project.sh. Next: EW-METH-02 (migrate plataforma-eventos from EGM), EW-METH-03 (Spanish outreach docs).
 
 ## Git status at generation time
 
