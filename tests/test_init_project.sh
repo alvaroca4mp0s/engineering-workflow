@@ -50,7 +50,10 @@ assert_contains "$PROJ/.engineering-workflow/HANDOFF.md" "Stage: init" || FAILED
 echo "$out" | grep -qF "templates/PITCH.md.template" || { echo "  ASSERT FAIL: init must point at the pitch template"; FAILED=1; }
 assert_file_exists "$REPO_ROOT/templates/PITCH.md.template" || FAILED=1
 assert_contains "$PROJ/AGENTS.md" "docs/pitches/" || FAILED=1
-assert_contains "$PROJ/CLAUDE.md" "docs/pitches/" || FAILED=1
+# EW-METH-05: CLAUDE.md imports AGENTS.md instead of copying it; it keeps
+# the managed marker (so re-init still recognizes it) and no copied rules
+grep -qx "@AGENTS.md" "$PROJ/CLAUDE.md" || { echo "  ASSERT FAIL: CLAUDE.md must import @AGENTS.md on its own line"; FAILED=1; }
+assert_not_contains "$PROJ/CLAUDE.md" "Risk gates (see" || FAILED=1
 
 # the project must be self-contained: methodology is vendored, not just
 # referenced by an unfilled placeholder pointing outside the project
@@ -67,7 +70,9 @@ assert_eq "# Hand-written runbook" "$(cat "$PROJ/RUNBOOK.md")" "existing RUNBOOK
 assert_not_contains "$PROJ/AGENTS.md" "<path to engineering-workflow clone>" || FAILED=1
 assert_contains "$PROJ/AGENTS.md" ".engineering-workflow/methodology/OVERVIEW.md" || FAILED=1
 assert_not_contains "$PROJ/CLAUDE.md" "<path to engineering-workflow clone>" || FAILED=1
-assert_contains "$PROJ/CLAUDE.md" ".engineering-workflow/methodology/OVERVIEW.md" || FAILED=1
+# CLAUDE.md reaches the vendored methodology through its @AGENTS.md import
+# (EW-METH-05); AGENTS.md carries the pointer, asserted just above.
+grep -qx "@AGENTS.md" "$PROJ/CLAUDE.md" || FAILED=1
 
 if [ "$FAILED" -eq 0 ]; then
   echo "PASS test_init_project"

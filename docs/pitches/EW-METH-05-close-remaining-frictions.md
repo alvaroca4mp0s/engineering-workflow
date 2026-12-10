@@ -1,6 +1,6 @@
 # EW-METH-05 — Close the remaining modbus-sim frictions
 
-Status: pitch — awaiting the author's decision
+Status: accepted 2026-12-10 — implemented on `feat/ew-meth-05`
 Risk: MEDIUM (adapter templates, pitch and runbook templates, README)
 Base commit: `81fbfca` (main)
 
@@ -88,4 +88,4 @@ One working session.
 
 ## Decision
 
-Pending: accept, reshape, or drop. Author: Álvaro.
+- 2026-12-10, Álvaro: accepted as written.

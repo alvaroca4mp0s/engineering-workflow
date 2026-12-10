@@ -41,7 +41,9 @@ What this deliberately does not do, even if it looks like a good idea.
 - **Conventions this pitch sets** (copied into `AGENTS.md`, Project
   conventions, once accepted): patterns and structure, naming, error
   handling and fault-code prefix, dependency policy, what we don't do.
-  Only the ones this pitch actually decides.
+  Only the ones this pitch actually decides. When an agent drafts the
+  pitch, mark each item *(author)* if the author decided it or *(agent)*
+  if the agent chose it, so the author sees what accepting ratifies.
 
 ## Decision
 
