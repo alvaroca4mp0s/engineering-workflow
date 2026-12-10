@@ -1,0 +1,48 @@
+# <ID> — <title>
+
+Status: pitch — awaiting the author's decision
+Risk: <LOW | MEDIUM | HIGH | CRITICAL>
+
+<!--
+  One pitch per deliverable (a bet), not per commit. It lives in
+  docs/pitches/<ID>.md. An agent may draft it; the author's acceptance
+  makes its decisions and conventions the author's own. Keep it short:
+  a pitch is for thinking, not a form to fill.
+-->
+
+## Problem
+
+What is wrong or missing today, for whom, and the evidence (a case, a
+command, a `file:line`). Not the solution.
+
+## Appetite
+
+How much time this is worth (e.g. one session, two days, one week). If
+the work does not fit, cut scope; do not extend the time.
+
+## Solution
+
+The essential elements, at the level of a sketch: enough for someone to
+build it, not every detail.
+
+## Rabbit holes
+
+Known traps and how the solution avoids them.
+
+## No-gos
+
+What this deliberately does not do, even if it looks like a good idea.
+
+## Bridge to E-W
+
+- **Risk:** the level above, and why.
+- **Done means:** the evidence that closes this (commands, tests, a manual
+  check), not "looks right".
+- **Conventions this pitch sets** (copied into `AGENTS.md`, Project
+  conventions, once accepted): patterns and structure, naming, error
+  handling and fault-code prefix, dependency policy, what we don't do.
+  Only the ones this pitch actually decides.
+
+## Decision
+
+Pending: accept, reshape, or drop. Author: <name>.

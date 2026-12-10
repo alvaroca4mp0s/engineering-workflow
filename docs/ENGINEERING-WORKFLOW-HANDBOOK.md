@@ -56,7 +56,10 @@ DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → DOCUMENT →
 
 - **DISCOVER** — understand the current state before proposing changes.
 - **SHAPE** — turn an ambiguous request into a bounded proposal: what's in
-  scope, what's out, what trade-offs are being made.
+  scope, what's out, what trade-offs are being made. It is written as a
+  Shape Up pitch in `docs/pitches/<ID>.md` (template:
+  `templates/PITCH.md.template`) and ends when the author accepts it; the
+  project's conventions in `AGENTS.md` are derived from accepted pitches.
 - **SPEC** — write down what will change and why, durably enough to
   survive a context reset. OpenSpec (or plain prose in an issue/ADR) can
   represent this; nothing requires it.

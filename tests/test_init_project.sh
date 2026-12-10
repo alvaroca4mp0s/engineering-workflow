@@ -44,6 +44,14 @@ assert_contains "$PROJ/CLAUDE.md" "engineering-workflow:managed" || FAILED=1
 assert_file_exists "$PROJ/.engineering-workflow/HANDOFF.md" || FAILED=1
 assert_contains "$PROJ/.engineering-workflow/HANDOFF.md" "Stage: init" || FAILED=1
 
+# EW-METH-03: the author writes the first pitch; init only points at the
+# template (which must exist) and both adapters send agents to docs/pitches/
+[ ! -e "$PROJ/docs/pitches" ] || { echo "  ASSERT FAIL: init must not create docs/pitches/"; FAILED=1; }
+echo "$out" | grep -qF "templates/PITCH.md.template" || { echo "  ASSERT FAIL: init must point at the pitch template"; FAILED=1; }
+assert_file_exists "$REPO_ROOT/templates/PITCH.md.template" || FAILED=1
+assert_contains "$PROJ/AGENTS.md" "docs/pitches/" || FAILED=1
+assert_contains "$PROJ/CLAUDE.md" "docs/pitches/" || FAILED=1
+
 # the project must be self-contained: methodology is vendored, not just
 # referenced by an unfilled placeholder pointing outside the project
 assert_file_exists "$PROJ/.engineering-workflow/methodology/OVERVIEW.md" || FAILED=1
