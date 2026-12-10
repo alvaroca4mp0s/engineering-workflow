@@ -15,7 +15,8 @@ proposal"; no artifact, no place. The only durable design document,
 docs), so ordinary work has no written definition at all.
 
 What that cost on the first project built from scratch under E-W
-(`modbus-sim`, 2026-12-10; its `docs/ew-frictions.md`, F6):
+(`modbus-sim`, 2026-12-10; friction F6 in
+`docs/evidence/modbus-sim/ew-frictions.md`):
 
 - The author's decisions were made in a chat and never written down:
   standard library only, read-only, registers ×100 as signed 16-bit,
@@ -112,5 +113,6 @@ No-gos), do not extend the time.
   retroactive pitch (`SIM-01`) exists and its result is recorded as
   friction F7 (only part of the conventions came from the author's
   decisions); the author's confirmation of its conventions is dropped
-  from "Done means". `SIM-01` stays pending in `modbus-sim`.
+  from "Done means". `SIM-01` stays pending in `modbus-sim`; a copy is
+  kept in `docs/evidence/modbus-sim/`.
   Integrated to main with CI green on Ubuntu and macOS (run 48525896862).
