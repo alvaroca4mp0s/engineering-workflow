@@ -108,7 +108,12 @@ ew_check_verify() {
   if [ ! -f "$evidence" ]; then
     printf 'VERIFY evidence missing'; return 1
   fi
-  if ! command -v jq >/dev/null 2>&1 || ! jq -e -s '
+  # Say why the evidence cannot be checked; never blame a valid file.
+  if ! command -v jq >/dev/null 2>&1; then
+    printf 'cannot check VERIFY evidence: jq not installed (macOS: brew install jq | Debian/Ubuntu: apt-get install -y jq)'
+    return 1
+  fi
+  if ! jq -e -s '
     length == 1 and (.[0] | type == "object" and
       .schema_version == "1" and
       (.verified_at | type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and

@@ -63,6 +63,17 @@ git -C "$PROJ" commit -q -m "records copied onto another line"
 stale "records on a branch that does not contain the recorded commit"
 git -C "$PROJ" checkout -q "$BASE"
 
+# Without jq the evidence cannot be checked: say so, never call a valid
+# file "invalid" (seen on an Ubuntu machine without jq, 2026-12-10).
+NOJQ=$(mktemp -d)
+ln -s "$(command -v git)" "$NOJQ/git"
+nojq_out=$(PATH="$NOJQ" ; . "$REPO_ROOT/scripts/lib/common.sh"; ew_check_verify "$PROJ")
+case "$nojq_out" in
+  *"jq not installed"*) : ;;
+  *) echo "  ASSERT FAIL: without jq expected 'jq not installed', got [$nojq_out]"; FAILED=1 ;;
+esac
+rm -rf "$NOJQ"
+
 # Any other change makes both stale, even a one-line README edit.
 printf 'one more line\n' >> "$PROJ/README.md"
 git -C "$PROJ" commit -q -am "code change"
