@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "verified_at": "2026-12-10T15:53:57Z",
-  "git_head": "6dc8d4434cf13a030e1e1e1624fcb6faf59a0221",
+  "verified_at": "2026-12-10T17:34:58Z",
+  "git_head": "b6a371727f5e30e229e0fcf34b2d6550c219ae4b",
   "git_tree_dirty": false,
   "command": "./tests/run.sh",
   "exit_code": 0,

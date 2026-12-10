@@ -9,15 +9,15 @@
 
 # Handoff
 
-- Generated at: 2026-12-10T15:53:57Z
+- Generated at: 2026-12-10T17:34:58Z
 - Stage: commit
 - Risk: MEDIUM
-- Git branch: feat/ew-meth-05
-- Git HEAD: 6dc8d44
+- Git branch: feat/ew-ci-01
+- Git HEAD: b6a3717
 
 ## Note
 
-EW-METH-05 done and integrated to main (F1, F2, F5, F7). macOS CI never got a runner (3 cancellations); bash 3.2 verified locally on the Mac. NEXT: pitch to make the macOS CI job reliable (less-demanded image, or macOS only on main).
+EW-CI-01 implemented on feat/ew-ci-01. Check: branch push runs only Ubuntu; after merge, main push runs Ubuntu+macOS and 'Run workflow' appears.
 
 ## Git status at generation time
 
