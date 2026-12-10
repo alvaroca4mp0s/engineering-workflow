@@ -9,15 +9,15 @@
 
 # Handoff
 
-- Generated at: 2026-12-10T13:26:29Z
+- Generated at: 2026-12-10T15:53:57Z
 - Stage: commit
 - Risk: MEDIUM
-- Git branch: feat/ew-meth-04
-- Git HEAD: c8f7ce5
+- Git branch: feat/ew-meth-05
+- Git HEAD: 6dc8d44
 
 ## Note
 
-EW-METH-04 done (F3 snapshots travel, F4 risk by effect, jq message fix); integrated to main. Next: remaining modbus-sim frictions F1, F2, F5, F7 (docs/evidence/modbus-sim/ew-frictions.md).
+EW-METH-05 done and integrated to main (F1, F2, F5, F7). macOS CI never got a runner (3 cancellations); bash 3.2 verified locally on the Mac. NEXT: pitch to make the macOS CI job reliable (less-demanded image, or macOS only on main).
 
 ## Git status at generation time
 

@@ -31,8 +31,10 @@ What it creates, if not already present:
   foreign), its content is preserved as-is and `init-project.sh` only
   appends whichever of `backups/`/`proposals/` is missing (exact-line
   match) — idempotent, never duplicates an entry already present.
-- `AGENTS.md` — Codex-facing instructions
-- `CLAUDE.md` — Claude Code-facing instructions
+- `AGENTS.md` — the instructions for every agent: reading order, risk
+  gates, project conventions (Codex reads it directly)
+- `CLAUDE.md` — imports `AGENTS.md` (`@AGENTS.md`) and adds only what is
+  specific to Claude Code
 - `RUNBOOK.md` — operate / sensors / fault table / recover, for a person
   with no agent available (see `OVERVIEW.md`). Project-owned: created once
   from `templates/RUNBOOK.md.template`, never overwritten. Delete it if the

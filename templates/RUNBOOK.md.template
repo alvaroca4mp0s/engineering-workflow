@@ -23,8 +23,9 @@ Commands that tell you whether a part of the system is healthy.
 ## Fault table
 
 The code emits these codes literally in logs and errors: grep the code
-you see, find its row here. Suggested format: `E-<AREA>-<NNN>` (the prefix
-is declared in `AGENTS.md`).
+you see, find its row here. Suggested format: `E-<AREA>-<NNN>`. The prefix
+is set by the project's first pitch (`docs/pitches/`) and recorded in
+`AGENTS.md`, Project conventions.
 
 | Code | Symptom | Sensor | Probable cause | Action |
 |---|---|---|---|---|
