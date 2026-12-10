@@ -49,6 +49,13 @@ assert_contains "$PROJ/.engineering-workflow/HANDOFF.md" "Stage: init" || FAILED
 assert_file_exists "$PROJ/.engineering-workflow/methodology/OVERVIEW.md" || FAILED=1
 assert_file_exists "$PROJ/.engineering-workflow/methodology/RISK-MODEL.md" || FAILED=1
 assert_eq "$(cat "$REPO_ROOT/methodology/OVERVIEW.md")" "$(cat "$PROJ/.engineering-workflow/methodology/OVERVIEW.md")" "vendored OVERVIEW.md matches clone" || FAILED=1
+# RUNBOOK.md is created from the template, and never overwritten on re-init
+assert_file_exists "$PROJ/RUNBOOK.md" || FAILED=1
+assert_eq "$(cat "$REPO_ROOT/templates/RUNBOOK.md.template")" "$(cat "$PROJ/RUNBOOK.md")" "RUNBOOK.md created from template" || FAILED=1
+printf '%s\n' "# Hand-written runbook" > "$PROJ/RUNBOOK.md"
+"$REPO_ROOT/scripts/init-project.sh" "$PROJ" >/dev/null 2>&1
+assert_eq "# Hand-written runbook" "$(cat "$PROJ/RUNBOOK.md")" "existing RUNBOOK.md left untouched on re-init" || FAILED=1
+
 assert_not_contains "$PROJ/AGENTS.md" "<path to engineering-workflow clone>" || FAILED=1
 assert_contains "$PROJ/AGENTS.md" ".engineering-workflow/methodology/OVERVIEW.md" || FAILED=1
 assert_not_contains "$PROJ/CLAUDE.md" "<path to engineering-workflow clone>" || FAILED=1

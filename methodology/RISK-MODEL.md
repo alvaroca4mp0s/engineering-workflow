@@ -9,9 +9,9 @@ the decision.
 | Level | Examples | Required gates |
 |---|---|---|
 | **LOW** | Documentation, comments, trivial/cosmetic changes, non-functional config | `verify` |
-| **MEDIUM** | Ordinary application code, no security/data/infra boundary crossed | `verify` + review |
-| **HIGH** | Persistence/schema changes, security-relevant code, infrastructure | `verify` + independent review (a different agent or a human, not self-review) |
-| **CRITICAL** | Production data, privilege escalation, production deployment, recovery/rollback procedures | `verify` + independent (adversarial) review + **explicit human approval, recorded as a durable artifact** |
+| **MEDIUM** | Ordinary application code, no security/data/infra boundary crossed | `verify` + self-review against the deslop checklist (below) |
+| **HIGH** | Persistence/schema changes, security-relevant code, infrastructure | `verify` + independent review **in a fresh context** + design doc (see `OVERVIEW.md`) |
+| **CRITICAL** | Production data, privilege escalation, production deployment, recovery/rollback procedures | HIGH gates, with an adversarial review + **explicit human approval, recorded as a durable artifact** |
 
 ## Rules
 
@@ -39,6 +39,33 @@ the decision.
   another agent, another person, or a dedicated adversarial-review pass.
   Self-review by the same agent that implemented the change does not
   satisfy HIGH or CRITICAL.
+- **Fresh context** means the reviewer receives the design doc and the
+  commit under review — never the implementer's conversation or
+  conclusions. A second pass in the same session is not independent. If no
+  fresh-context reviewer is available, record "independent review pending"
+  and do not close the work as HIGH or CRITICAL.
+- Every review — self or independent — applies the deslop checklist.
+
+## Deslop checklist
+
+AI-generated code fails in recognizable ways ("AI slop"). Every review
+from MEDIUM up asks these six questions; a "no" is a finding:
+
+1. **No redundancy.** Did something in the repo already do this? Search
+   before writing, and say where you searched.
+2. **No overengineering.** Is this the simplest solution that meets the
+   spec? Every new abstraction, file, or dependency has a concrete reason,
+   not "in case we need it later".
+3. **No noise.** No comments that restate the code, no generic names
+   (`data`, `helper`, `utils2`), no dead or unrequested code.
+4. **Follows the repo's patterns.** As declared in the project's
+   `AGENTS.md`. Breaking a pattern is an explicit, written decision.
+5. **No silent errors.** No empty `catch`, no swallowed exit codes, no
+   types that hide failure (e.g. `any`, unexplained `# type: ignore`).
+   Every failure surfaces with its stable error code and has a row in the
+   project's `RUNBOOK.md` fault table, if the project has one.
+6. **Every claim has evidence.** Each statement about the change points to
+   a command and its output, or to a `file:line`.
 - **Escalate, don't downgrade.** If unsure between two levels, use the
   higher one. The cost of an unnecessary review pass is much lower than
   the cost of an unreviewed CRITICAL change.

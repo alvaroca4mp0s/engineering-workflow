@@ -22,7 +22,10 @@ Lifecycle: DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → D
 project — no external clone needed to read it).
 
 Risk gates (see `.engineering-workflow/methodology/RISK-MODEL.md`): LOW →
-verify. MEDIUM → verify + review. HIGH → verify + independent review.
+verify. MEDIUM → verify + self-review against the deslop checklist. HIGH →
+verify + independent review in a fresh context (the reviewer gets the
+design doc and the commit, never this conversation) + a design doc in
+`docs/designs/`.
 CRITICAL → verify + independent review + `--approved-by` recorded in
 `.engineering-workflow/APPROVALS.log`. That flag is an accountability
 record, not a cryptographic proof — it only means someone typed a name;
@@ -33,3 +36,14 @@ CRITICAL work.
 
 Before ending a session with incomplete work, update
 `.engineering-workflow/HANDOFF.md` with current state and next steps.
+
+## Project conventions
+
+Filled in by the project's author, not by an agent. Code that breaks
+these is a review finding (deslop checklist, item 4).
+
+- Patterns and structure:
+- Naming:
+- Error handling and fault-code prefix (see `RUNBOOK.md`):
+- Dependency policy:
+- What we don't do:

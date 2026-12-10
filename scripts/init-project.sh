@@ -144,6 +144,15 @@ init_managed_file() {
 init_managed_file "AGENTS.md" "$EW_REPO_ROOT/adapters/codex/AGENTS.md.template"
 init_managed_file "CLAUDE.md" "$EW_REPO_ROOT/adapters/claude-code/CLAUDE.md.template"
 
+# --- RUNBOOK.md (project-owned: created once, never overwritten) --------
+runbook_file="$TARGET/RUNBOOK.md"
+if [ -f "$runbook_file" ]; then
+  ew_log_info "RUNBOOK.md already present — left untouched"
+else
+  cp "$EW_REPO_ROOT/templates/RUNBOOK.md.template" "$runbook_file" || exit 1
+  ew_log_info "created RUNBOOK.md (fill it in, or delete it if the project is never operated)"
+fi
+
 # --- HANDOFF.md ----------------------------------------------------------
 handoff_file="$EW_DIR/HANDOFF.md"
 if [ -f "$handoff_file" ]; then

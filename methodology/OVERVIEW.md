@@ -5,6 +5,25 @@ agnostic: it does not name any specific coding agent, model, or vendor.
 Anything that reads this file — human or agent — should be able to follow
 it without any other context.
 
+## Purpose
+
+The methodology exists so that code stays operable over time, whoever —
+or whatever — wrote it. Every rule below serves at least one of these
+purposes; a rule that serves none does not belong here.
+
+| # | Purpose | Control question |
+|---|---|---|
+| P1 | Consistency | Does this code look like the rest of the repository? |
+| P2 | No hallucination | Is every claim backed by evidence? |
+| P3 | Simplicity | Is this the simplest solution that works? |
+| P4 | Own voice | Does it follow the author's conventions, not the agent's? |
+| P5 | Operable without an agent | Can a person with no LLM operate, diagnose, and repair it using only the repository's documentation? |
+
+P5 works like a car's diagnostics: the system exposes **sensors**
+(commands with a known normal range) and emits **stable fault codes**, so
+whoever is at the wheel can narrow down the damaged area before opening
+anything. See `RUNBOOK.md` below.
+
 ## Lifecycle
 
 ```
@@ -63,6 +82,24 @@ DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → DOCUMENT →
 14. The depth of review must be proportional to risk. Not every change
     needs the same scrutiny.
 
+## Design docs
+
+HIGH and CRITICAL work starts from a design doc in `docs/designs/<ID>.md`
+with these sections: Goal and out of scope · Verified state (facts with
+`file:line` or a command, kept apart from hypotheses) · Design · Criteria
+and tests · Review · Approval · Result. MEDIUM work needs only a clear
+commit message. `HANDOFF.md` may point to a design doc but never holds
+one: it is disposable, a design is not.
+
+## RUNBOOK.md
+
+Every project that is deployed or operated keeps a `RUNBOOK.md` at its
+root, written for a person with no agent available: how to operate it,
+its sensors, its fault table, and how to recover. `init-project.sh`
+creates it from a template; delete it if the project is never operated.
+The project's code emits the fault codes literally in logs and errors, so
+grepping a code leads straight to its row in the table.
+
 ## Optional capabilities
 
 The following are capabilities the methodology can use *if present*, and
@@ -80,9 +117,10 @@ A unit of work is done when, and only when:
    command was actually run and exited `0`. Not asserted, not remembered
    from an earlier turn — run again, now, against the current state.
 2. **REVIEW happened at the depth the risk level demands** (see
-   `RISK-MODEL.md`) — self-review for LOW, review for MEDIUM, independent
-   review for HIGH, independent adversarial review + durable human
-   approval for CRITICAL.
+   `RISK-MODEL.md`) — none beyond VERIFY for LOW, self-review against the
+   deslop checklist for MEDIUM, fresh-context independent review for
+   HIGH, the same plus adversarial review and durable human approval for
+   CRITICAL.
 3. **Every finding from that review is resolved**, not just noted: fixed
    and re-verified, or explicitly rejected with a documented rationale, or
    escalated to a human decision. An accepted finding left unresolved
@@ -95,6 +133,20 @@ A unit of work is done when, and only when:
 6. **State is persisted in the repository** — git history, and if the
    work is handed off incomplete, an updated `HANDOFF.md` — not left only
    in an agent's conversation memory.
+7. **`RUNBOOK.md` still tells the truth.** If the project has one and the
+   change adds a possible failure or alters how the system is operated,
+   the runbook was updated in the same change.
+
+The closing report keeps these states apart and never lets one stand in
+for another:
+
+| State | Evidence |
+|---|---|
+| Implemented | Commit and files changed |
+| Tested | `VERIFY.json`: command, exit code, HEAD, clean tree |
+| Manually verified | Who verified, and the exact path they walked through |
+| Deployed | Version/image, migrations, and post-deploy checks |
+| Pending | What was not run, not resolved, or is blocked |
 
 A change that passes tests but has an unresolved accepted review finding
 is not done. A change with perfect code but no verification evidence is
