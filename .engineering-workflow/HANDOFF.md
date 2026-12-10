@@ -9,15 +9,15 @@
 
 # Handoff
 
-- Generated at: 2026-12-10T13:26:29Z
+- Generated at: 2026-12-10T14:49:44Z
 - Stage: commit
 - Risk: MEDIUM
-- Git branch: feat/ew-meth-04
-- Git HEAD: c8f7ce5
+- Git branch: feat/ew-meth-05
+- Git HEAD: 9076815
 
 ## Note
 
-EW-METH-04 done (F3 snapshots travel, F4 risk by effect, jq message fix); integrated to main. Next: remaining modbus-sim frictions F1, F2, F5, F7 (docs/evidence/modbus-sim/ew-frictions.md).
+EW-METH-05 implemented on feat/ew-meth-05 (F1, F2, F5, F7). PENDING: author's check in a NEW Claude Code session in this repo: /memory shows AGENTS.md loaded via CLAUDE.md import; then merge to main.
 
 ## Git status at generation time
 
