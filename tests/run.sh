@@ -23,6 +23,22 @@ for t in "$TESTS_DIR"/test_*.sh; do
   echo
 done
 
+# Optional lint. Advisory only: it reports findings but never changes the
+# suite's exit code, so a missing or newer shellcheck cannot break VERIFY.
+REPO_ROOT=$(cd "$TESTS_DIR/.." && pwd)
+echo "=== shellcheck (advisory) ==="
+if command -v shellcheck >/dev/null 2>&1; then
+  if (cd "$REPO_ROOT" && shellcheck -x -S warning bin/engineering-workflow \
+      scripts/*.sh scripts/handoff/*.sh scripts/lib/*.sh); then
+    echo "shellcheck: no warnings"
+  else
+    echo "shellcheck: findings above (advisory, not counted as failures)"
+  fi
+else
+  echo "shellcheck not installed — skipped (see docs/MAINTENANCE.md)"
+fi
+echo
+
 echo "-----------------------------------------"
 echo "Total: $total  Failed: $failed"
 if [ "$failed" -gt 0 ]; then

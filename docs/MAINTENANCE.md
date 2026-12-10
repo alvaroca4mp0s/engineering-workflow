@@ -34,6 +34,18 @@ Add a new test by dropping a `tests/test_*.sh` file that sources
 `tests/lib/assert.sh` and `tests/lib/fixtures.sh`, sets its own `$HOME`,
 and exits non-zero on failure — `tests/run.sh` picks it up automatically.
 
+If `shellcheck` is on PATH, `tests/run.sh` also lints `bin/` and
+`scripts/` at warning level. The lint is advisory: findings are printed
+but never fail the suite. Install it with `brew install shellcheck`
+(macOS) or `apt-get install -y shellcheck` (Debian/Ubuntu).
+
+The minimum is bash 3.2; nothing requires a newer bash. Still, some
+expansions behave differently on bash >= 5.2 (see
+`tests/test_render_template.sh`), so CI (`.github/workflows/test.yml`)
+runs the build check and the suite on every push, on both ends of the
+range: Ubuntu 24.04 (bash 5.2, GNU tools) and macOS with the system
+`/bin/bash` 3.2 (BSD tools).
+
 ## VERIFY evidence (EW-GOV-01B)
 
 `scripts/verify-project.sh` executes the trusted contract command and

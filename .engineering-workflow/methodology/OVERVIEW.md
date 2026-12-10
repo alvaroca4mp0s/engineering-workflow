@@ -66,6 +66,8 @@ DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → DOCUMENT →
    accelerates continuity across sessions/agents but is never treated as a
    durable source of truth — durable decisions belong in ADRs and docs,
    durable approvals belong in an approvals record, not in `HANDOFF.md`.
+   Like `VERIFY.json`, it is a snapshot of one HEAD: a committed copy
+   always describes the commit before it (see `docs/OPERATIONS.md`).
 8. ADRs and documentation preserve durable decisions and their reasoning.
 9. Any agent must be able to replace another without manually
    reconstructing context by hand — by reading the spec, git history,

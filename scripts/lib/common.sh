@@ -123,8 +123,7 @@ ew_check_verify() {
 # ew_require_cmd <cmd> <install-hint>
 # Exits 1 if <cmd> is not on PATH.
 ew_require_cmd() {
-  cmd="$1"
-  hint="$2"
+  local cmd="$1" hint="$2"
   if ! command -v "$cmd" >/dev/null 2>&1; then
     ew_log_error "required dependency not found: $cmd"
     if [ -n "$hint" ]; then
@@ -147,7 +146,7 @@ ew_os_name() {
 # ew_repo_root -> prints the absolute path of the engineering-workflow
 # clone this script lives in, given $1 = path to the calling script.
 ew_repo_root() {
-  script_path="$1"
+  local script_path="$1" script_dir
   script_dir=$(cd "$(dirname "$script_path")" && pwd)
   # scripts/ and scripts/handoff/ are both one or two levels under repo root
   if [ -f "$script_dir/../VERSION" ]; then
@@ -163,7 +162,7 @@ ew_repo_root() {
 # ew_has_marker <file> -> exit 0 if file contains an engineering-workflow
 # managed marker comment, exit 1 otherwise (including if file is missing).
 ew_has_marker() {
-  file="$1"
+  local file="$1"
   [ -f "$file" ] || return 1
   grep -qF "$EW_MARKER_PREFIX" "$file" 2>/dev/null
 }
@@ -175,8 +174,7 @@ ew_has_marker() {
 # Ensures the file ends with a newline before appending, so the new line
 # never gets concatenated onto an existing last line.
 ew_ensure_line() {
-  file="$1"
-  line="$2"
+  local file="$1" line="$2" last_byte
   if [ -f "$file" ] && grep -qxF "$line" "$file" 2>/dev/null; then
     return 0
   fi
@@ -198,7 +196,7 @@ ew_ensure_line() {
 # back to the path-suffix check alone for a broken symlink (target
 # missing), since there's no file content left to verify.
 ew_is_own_symlink() {
-  path="$1"
+  local path="$1" target resolved
   [ -L "$path" ] || return 1
   target=$(readlink "$path")
   case "$target" in
@@ -217,32 +215,63 @@ ew_is_own_symlink() {
 }
 
 # ew_backup_file <file> <backup-dir> -> copies <file> into <backup-dir>
-# with a timestamp suffix. No-op if <file> does not exist.
+# with a timestamp suffix. No-op if <file> does not exist. A second backup
+# within the same second gets a numeric suffix instead of overwriting.
 ew_backup_file() {
-  file="$1"
-  backup_dir="$2"
+  local file="$1" backup_dir="$2" ts base dest n
   [ -f "$file" ] || return 0
-  mkdir -p "$backup_dir"
+  mkdir -p "$backup_dir" || return 1
   ts=$(date +%Y%m%d%H%M%S)
   base=$(basename "$file")
-  cp "$file" "$backup_dir/${base}.bak-${ts}"
+  dest="$backup_dir/${base}.bak-${ts}"
+  n=1
+  while [ -e "$dest" ]; do
+    dest="$backup_dir/${base}.bak-${ts}-${n}"
+    n=$((n + 1))
+  done
+  cp "$file" "$dest"
 }
 
 # ew_render_template <template-file> <output-file> VAR=value VAR2=value ...
-# Placeholder substitution using pure bash string replacement (no sed/awk
-# escaping pitfalls, and safely handles multi-line values).
-# Placeholders in the template look like __NAME__. VAR=value pairs whose
-# value spans multiple lines are supported.
+# Replaces __NAME__ placeholders in a single left-to-right pass: values are
+# inserted literally and never rescanned, so a value containing "&", "\"
+# or another __PLACEHOLDER__ is written as given. Pure bash, no sed/awk
+# escaping (bash >= 5.2's patsub_replacement cannot apply). Multi-line
+# values are supported. Unknown __TOKENS__ are left as they are.
 ew_render_template() {
-  template="$1"
-  output="$2"
+  local template="$1" output="$2" content rest rendered="" after key pair found
   shift 2
-  content=$(cat "$template")
-  for pair in "$@"; do
-    key="${pair%%=*}"
-    val="${pair#*=}"
-    placeholder="__${key}__"
-    content="${content//$placeholder/$val}"
+  content=$(cat "$template") || return 1
+  rest="$content"
+  while :; do
+    case "$rest" in
+      *__*) : ;;
+      *) rendered="$rendered$rest"; break ;;
+    esac
+    rendered="$rendered${rest%%__*}"
+    after="${rest#*__}"
+    case "$after" in
+      *__*) key="${after%%__*}" ;;
+      *) rendered="${rendered}__$after"; break ;;
+    esac
+    found=0
+    case "$key" in
+      ""|*[!A-Z0-9_]*) : ;;
+      *)
+        for pair in "$@"; do
+          if [ "${pair%%=*}" = "$key" ]; then
+            rendered="$rendered${pair#*=}"
+            found=1
+            break
+          fi
+        done ;;
+    esac
+    if [ "$found" -eq 1 ]; then
+      rest="${after#*__}"
+    else
+      rendered="${rendered}__"
+      rest="$after"
+    fi
   done
-  printf '%s\n' "$content" > "$output"
+  printf '%s\n' "$rendered" > "$output"
 }

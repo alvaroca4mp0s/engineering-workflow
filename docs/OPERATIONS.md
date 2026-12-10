@@ -174,6 +174,21 @@ not an append-only history, signed attestation, output archive, or evidence
 of independent review. Do not run concurrent verifications on the same
 project: atomic replacement prevents partial JSON, not last-writer races.
 
+**Committing a snapshot makes it stale by construction.** `VERIFY.json`
+and `HANDOFF.md` record the HEAD they were produced at. Committing either
+file creates a new commit, so the committed copy always names the
+*parent* commit and `read-handoff.sh` reports it as stale from then on.
+That is correct behavior, not a bug to fix by editing the file. Two
+workable patterns:
+
+- **Local snapshots (recommended):** keep both files untracked by adding
+  `VERIFY.json` and `HANDOFF.md` to `.engineering-workflow/.gitignore`,
+  and regenerate them in each working copy. The checks read them from
+  disk either way. This repository uses this pattern.
+- **Transported snapshots:** commit them when another machine or agent
+  needs them, accepting that they describe the previous commit. Rerun
+  VERIFY after checkout before relying on them.
+
 ## Handoff
 
 `HANDOFF.md` is a **disposable** operational artifact (see

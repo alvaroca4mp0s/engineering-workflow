@@ -7,3 +7,7 @@
 # the project's own root .gitignore.
 backups/
 proposals/
+# This repository keeps VERIFY/HANDOFF as local, per-working-copy snapshots
+# (a committed copy always names the parent commit; see docs/OPERATIONS.md).
+VERIFY.json
+HANDOFF.md

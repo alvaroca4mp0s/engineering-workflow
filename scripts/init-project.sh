@@ -38,7 +38,7 @@ EW_DIR="$TARGET/.engineering-workflow"
 if [ -e "$EW_DIR/workflow.config.json" ]; then
   ew_validate_contract "$EW_DIR/workflow.config.json" || exit 1
 fi
-mkdir -p "$EW_DIR/backups" "$EW_DIR/proposals"
+mkdir -p "$EW_DIR/backups" "$EW_DIR/proposals" || exit 1
 
 ew_log_info "target: $TARGET"
 
@@ -51,7 +51,7 @@ ew_log_info "target: $TARGET"
 #     appended — never duplicated, never reordered. ----------------------
 gitignore_file="$EW_DIR/.gitignore"
 if [ ! -f "$gitignore_file" ]; then
-  cp "$EW_REPO_ROOT/templates/EW-GITIGNORE.template" "$gitignore_file"
+  cp "$EW_REPO_ROOT/templates/EW-GITIGNORE.template" "$gitignore_file" || exit 1
   ew_log_info "created $gitignore_file (ignores backups/ and proposals/)"
 else
   gitignore_added=0
@@ -59,7 +59,7 @@ else
     if grep -qxF "$gitignore_entry" "$gitignore_file" 2>/dev/null; then
       : # already present, leave as-is
     else
-      ew_ensure_line "$gitignore_file" "$gitignore_entry"
+      ew_ensure_line "$gitignore_file" "$gitignore_entry" || exit 1
       ew_log_info "added missing entry to $gitignore_file: $gitignore_entry"
       gitignore_added=$((gitignore_added + 1))
     fi
@@ -79,7 +79,7 @@ if [ -f "$EW_DIR/VERSION" ]; then
     ew_log_info "VERSION up to date ($EW_VERSION)"
   fi
 else
-  echo "$EW_VERSION" > "$EW_DIR/VERSION"
+  echo "$EW_VERSION" > "$EW_DIR/VERSION" || exit 1
   ew_log_info "wrote $EW_DIR/VERSION ($EW_VERSION)"
 fi
 
@@ -89,13 +89,13 @@ fi
 # git, readable on a machine where the clone was never installed. Copied
 # once; never overwritten on re-init, so local notes added to these files
 # survive re-running init-project.sh.
-mkdir -p "$EW_DIR/methodology"
+mkdir -p "$EW_DIR/methodology" || exit 1
 for doc in OVERVIEW.md RISK-MODEL.md; do
   dest="$EW_DIR/methodology/$doc"
   if [ -f "$dest" ]; then
     ew_log_info "methodology/$doc already vendored — left untouched"
   else
-    cp "$EW_REPO_ROOT/methodology/$doc" "$dest"
+    cp "$EW_REPO_ROOT/methodology/$doc" "$dest" || exit 1
     ew_log_info "vendored methodology/$doc"
   fi
 done
@@ -106,8 +106,16 @@ if [ -f "$config_file" ]; then
   ew_log_info "workflow.config.json already present and valid — left untouched"
 else
   project_name=$(basename "$TARGET")
-  jq --arg name "$project_name" '.project_name = $name' \
-    "$EW_REPO_ROOT/contract/workflow.config.example.json" > "$config_file"
+  # Write to a temp file and rename: a failed jq must never leave an empty
+  # contract behind, which every later run would refuse as invalid.
+  config_tmp=$(mktemp "$EW_DIR/.workflow.config.json.XXXXXX") || exit 1
+  if ! jq --arg name "$project_name" '.project_name = $name' \
+    "$EW_REPO_ROOT/contract/workflow.config.example.json" > "$config_tmp" \
+    || ! mv -f "$config_tmp" "$config_file"; then
+    rm -f "$config_tmp"
+    ew_log_error "could not write $config_file"
+    exit 1
+  fi
   ew_log_info "created $config_file (edit commands.verify/test/build before relying on VERIFY)"
 fi
 
@@ -127,15 +135,15 @@ init_managed_file() {
       skipped=$((skipped + 1))
     else
       ew_log_warn "$dest_name already exists and is NOT managed by engineering-workflow — CONFLICT"
-      ew_backup_file "$dest" "$EW_DIR/backups"
-      ew_render_template "$template" "$EW_DIR/proposals/${dest_name}.proposed" "EW_VERSION=$EW_VERSION"
+      ew_backup_file "$dest" "$EW_DIR/backups" || exit 1
+      ew_render_template "$template" "$EW_DIR/proposals/${dest_name}.proposed" "EW_VERSION=$EW_VERSION" || exit 1
       ew_log_warn "  backed up existing file to: $EW_DIR/backups/"
       ew_log_warn "  wrote proposal to:          $EW_DIR/proposals/${dest_name}.proposed"
       ew_log_warn "  no changes were made to $dest_name — resolve manually"
       conflicts=$((conflicts + 1))
     fi
   else
-    ew_render_template "$template" "$dest" "EW_VERSION=$EW_VERSION"
+    ew_render_template "$template" "$dest" "EW_VERSION=$EW_VERSION" || exit 1
     ew_log_info "created $dest_name"
     created=$((created + 1))
   fi

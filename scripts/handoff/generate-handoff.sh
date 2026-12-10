@@ -102,7 +102,7 @@ if [ "$risk" = "CRITICAL" ]; then
   fi
   [ -n "$approved_at" ] || approved_at=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   approvals_log="$EW_DIR/APPROVALS.log"
-  git_head_for_log=$(git -C "$TARGET" rev-parse --short HEAD 2>/dev/null || echo "no-commits")
+  git_head_for_log=$(git -C "$TARGET" rev-parse --verify HEAD 2>/dev/null || echo "no-commits")
   # Sanitize every caller-controlled free-text field before writing it into
   # this line-oriented log: an embedded newline in any of them must never
   # be able to forge what looks like a second, separate approval record.
@@ -124,7 +124,7 @@ git_status=$(git -C "$TARGET" status --short 2>/dev/null || echo "")
 [ -n "$git_status" ] || git_status="(clean)"
 
 handoff_file="$EW_DIR/HANDOFF.md"
-ew_backup_file "$handoff_file" "$EW_DIR/backups"
+ew_backup_file "$handoff_file" "$EW_DIR/backups" || exit 1
 
 ew_render_template "$EW_REPO_ROOT/templates/HANDOFF.md.template" "$handoff_file" \
   "EW_VERSION=$EW_VERSION" \
@@ -134,6 +134,6 @@ ew_render_template "$EW_REPO_ROOT/templates/HANDOFF.md.template" "$handoff_file"
   "GIT_BRANCH=$git_branch" \
   "GIT_HEAD=$git_head" \
   "NOTE=$note" \
-  "GIT_STATUS=$git_status"
+  "GIT_STATUS=$git_status" || exit 1
 
 ew_log_info "wrote $handoff_file (stage=$stage risk=$risk)"
