@@ -93,3 +93,10 @@ One working session.
   in this repository, `/memory` listed `./CLAUDE.md` with `AGENTS.md`
   marked "@-imported": the rules load through the import, so item 3
   (F2) stays.
+- 2026-12-10, Álvaro: integrated without the macOS CI job. GitHub could
+  not acquire a macOS arm64 runner: run 48575325989 was cancelled three
+  times with "The job was not acquired by Runner of type hosted" and
+  never executed; Ubuntu (bash 5.2) passed. bash 3.2 is covered by
+  VERIFY on the author's Mac (`/bin/bash` 3.2.57), PASS on a clean tree,
+  recorded in `.engineering-workflow/VERIFY.json`. Follow-up: a separate
+  pitch to make the macOS job reliable.
