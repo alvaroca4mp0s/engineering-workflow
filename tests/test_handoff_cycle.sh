@@ -23,6 +23,15 @@ assert_contains "$PROJ/.engineering-workflow/HANDOFF.md" "Stage: implement" || F
 assert_contains "$PROJ/.engineering-workflow/HANDOFF.md" "Risk: MEDIUM" || FAILED=1
 assert_file_missing "$PROJ/.engineering-workflow/APPROVALS.log" || FAILED=1
 
+# back-to-back regenerations (same second) must not overwrite each other's
+# backup: every regeneration keeps one distinct backup of the prior handoff
+backups_before=$(ls "$PROJ/.engineering-workflow/backups" | grep -c '^HANDOFF.md.bak-')
+for i in 1 2 3; do
+  "$REPO_ROOT/scripts/handoff/generate-handoff.sh" "$PROJ" --stage implement --risk MEDIUM --note "in progress" >/dev/null 2>&1
+done
+backups_after=$(ls "$PROJ/.engineering-workflow/backups" | grep -c '^HANDOFF.md.bak-')
+assert_eq 3 "$((backups_after - backups_before))" "each regeneration must keep its own backup" || FAILED=1
+
 read_out=$("$REPO_ROOT/scripts/handoff/read-handoff.sh" "$PROJ")
 echo "$read_out" | grep -qF "disposable" || { echo "  ASSERT FAIL: read-handoff must show disposable banner"; FAILED=1; }
 echo "$read_out" | grep -qF "Stage: implement" || { echo "  ASSERT FAIL: read-handoff must show current stage"; FAILED=1; }
