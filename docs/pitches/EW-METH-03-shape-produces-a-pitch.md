@@ -108,3 +108,9 @@ No-gos), do not extend the time.
 
 - 2026-12-10, Álvaro: accepted as written, including the two conventions
   in Bridge to E-W.
+- 2026-12-10, Álvaro: done criterion changed. The `modbus-sim`
+  retroactive pitch (`SIM-01`) exists and its result is recorded as
+  friction F7 (only part of the conventions came from the author's
+  decisions); the author's confirmation of its conventions is dropped
+  from "Done means". `SIM-01` stays pending in `modbus-sim`.
+  Integrated to main with CI green on Ubuntu and macOS (run 48525896862).
