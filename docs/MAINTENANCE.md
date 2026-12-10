@@ -39,9 +39,12 @@ If `shellcheck` is on PATH, `tests/run.sh` also lints `bin/` and
 but never fail the suite. Install it with `brew install shellcheck`
 (macOS) or `apt-get install -y shellcheck` (Debian/Ubuntu).
 
-Run the suite on bash >= 5.2 too (e.g. Ubuntu 24.04), not only macOS's
-bash 3.2: some expansions behave differently there (see
-`tests/test_render_template.sh`).
+The minimum is bash 3.2; nothing requires a newer bash. Still, some
+expansions behave differently on bash >= 5.2 (see
+`tests/test_render_template.sh`), so CI (`.github/workflows/test.yml`)
+runs the build check and the suite on every push, on both ends of the
+range: Ubuntu 24.04 (bash 5.2, GNU tools) and macOS with the system
+`/bin/bash` 3.2 (BSD tools).
 
 ## VERIFY evidence (EW-GOV-01B)
 

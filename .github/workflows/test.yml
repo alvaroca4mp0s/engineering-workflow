@@ -1,0 +1,43 @@
+# Runs the suite on both ends of the supported bash range:
+#   - Ubuntu 24.04: bash 5.2, GNU userland (patsub_replacement on by default)
+#   - macOS: /bin/bash 3.2, BSD userland (the declared minimum)
+name: test
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            path_prefix: ""
+          - os: macos-latest
+            # Runner images ship a newer bash via Homebrew; put the system
+            # /bin first so `bash` and `#!/usr/bin/env bash` resolve to 3.2.
+            path_prefix: "/bin:"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Versions
+        run: |
+          export PATH="${{ matrix.path_prefix }}$PATH"
+          bash --version | head -1
+          git --version
+          jq --version
+          command -v shellcheck && shellcheck --version | head -2 || echo "shellcheck: not installed"
+      - name: Build (bash -n, as declared in the contract)
+        run: |
+          export PATH="${{ matrix.path_prefix }}$PATH"
+          bash -n bin/engineering-workflow scripts/*.sh scripts/handoff/*.sh scripts/lib/*.sh tests/*.sh tests/lib/*.sh
+      - name: Test
+        run: |
+          export PATH="${{ matrix.path_prefix }}$PATH"
+          ./tests/run.sh
