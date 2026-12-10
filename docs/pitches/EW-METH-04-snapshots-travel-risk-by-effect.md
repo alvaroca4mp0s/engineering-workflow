@@ -1,6 +1,6 @@
 # EW-METH-04 — Snapshots that travel; risk by what the code can affect
 
-Status: accepted 2026-12-10 — implemented on `feat/ew-meth-04`
+Status: accepted 2026-12-10 — done; integrated to main
 Risk: MEDIUM (shell logic in `common.sh`, methodology text, this repo's
 ignore rules)
 Base commit: `894c4cb` (main)
@@ -112,3 +112,9 @@ commit is.**
 
 - 2026-12-10, Álvaro: accepted as written, including `APPROVALS.log` in
   the exempt set and this repository tracking its snapshots again.
+- 2026-12-10, Álvaro: author's check passed. After `git pull` on Ubuntu,
+  `read-handoff.sh` printed nothing: the handoff and its evidence,
+  committed on the Mac, were current there. The first attempt warned
+  "VERIFY evidence invalid" because that machine had no jq; the file
+  was byte-identical to the Mac's. Fixed in `8e90296` (the message now
+  says jq is not installed). CI green on Ubuntu and macOS.
