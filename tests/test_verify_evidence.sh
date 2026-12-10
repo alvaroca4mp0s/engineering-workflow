@@ -140,8 +140,10 @@ assert_contains "$SANDBOX/out" 'could not persist VERIFY evidence'
 assert_eq "$before" "$(cksum "$EW/VERIFY.json")"
 assert_eq '' "$(find "$EW" -name '.VERIFY.json.*' -print)"
 
-# A new HEAD makes prior evidence stale, even when previously clean.
+# A new HEAD that changes code makes prior evidence stale, even when
+# previously clean. (A commit of record files only would not: EW-METH-04.)
 set_command "$command"
+printf 'code change\n' >> "$PROJ/README.md"
 commit_project 'new head'
 cp "$SANDBOX/pass" "$EW/VERIFY.json"
 check_denied

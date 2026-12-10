@@ -50,7 +50,7 @@ ew_validate_contract() {
 # Advisory only: compare commit identities, not short-hash string lengths.
 # HANDOFF.md is disposable, so absence of metadata is not a hard error.
 ew_warn_stale_handoff() {
-  local target="$1" handoff="$2" recorded current resolved line
+  local target="$1" handoff="$2" recorded current line
   recorded=""
   while IFS= read -r line; do
     case "$line" in
@@ -60,13 +60,33 @@ ew_warn_stale_handoff() {
   [ -n "$recorded" ] || return 0
   current=$(git -C "$target" rev-parse --verify HEAD 2>/dev/null || printf 'no-commits')
   if [ "$recorded" = "no-commits" ]; then
-    resolved="no-commits"
-  else
-    resolved=$(git -C "$target" rev-parse --verify "${recorded}^{commit}" 2>/dev/null || printf 'unresolved')
+    [ "$current" = "no-commits" ] && return 0
+  elif ew_snapshot_still_current "$target" "$recorded"; then
+    return 0
   fi
-  if [ "$resolved" != "$current" ]; then
-    ew_log_warn "stale handoff: recorded Git HEAD=$recorded differs from current Git HEAD=$current; prefer git/tests/docs"
-  fi
+  ew_log_warn "stale handoff: recorded Git HEAD=$recorded differs from current Git HEAD=$current; prefer git/tests/docs"
+}
+
+# ew_snapshot_still_current <target> <commit>: true if <commit> is HEAD, or
+# an ancestor of HEAD and every file changed since is one of E-W's own
+# records. Committing a snapshot must not make it stale (EW-METH-04); any
+# other change, or rewritten history, still does.
+ew_snapshot_still_current() {
+  local target="$1" recorded head changed path
+  head=$(git -C "$target" rev-parse --verify HEAD 2>/dev/null) || return 1
+  recorded=$(git -C "$target" rev-parse --verify "${2}^{commit}" 2>/dev/null) || return 1
+  [ "$recorded" = "$head" ] && return 0
+  git -C "$target" merge-base --is-ancestor "$recorded" "$head" 2>/dev/null || return 1
+  changed=$(git -C "$target" diff --no-renames --name-only "$recorded" "$head") || return 1
+  while IFS= read -r path; do
+    case "$path" in
+      ""|.engineering-workflow/HANDOFF.md|.engineering-workflow/VERIFY.json|.engineering-workflow/APPROVALS.log) : ;;
+      *) return 1 ;;
+    esac
+  done <<EOF
+$changed
+EOF
+  return 0
 }
 
 # Ignore only the two generated snapshots, not other project changes.
@@ -83,12 +103,17 @@ ew_git_tree_dirty() {
 # support this handoff. Strict mode also checks the CURRENT working tree.
 # Never source/eval evidence: it is untrusted, unsigned JSON data.
 ew_check_verify() {
-  local target="$1" strict="${2:-0}" evidence head dirty
+  local target="$1" strict="${2:-0}" evidence head dirty recorded
   evidence="$target/.engineering-workflow/VERIFY.json"
   if [ ! -f "$evidence" ]; then
     printf 'VERIFY evidence missing'; return 1
   fi
-  if ! command -v jq >/dev/null 2>&1 || ! jq -e -s '
+  # Say why the evidence cannot be checked; never blame a valid file.
+  if ! command -v jq >/dev/null 2>&1; then
+    printf 'cannot check VERIFY evidence: jq not installed (macOS: brew install jq | Debian/Ubuntu: apt-get install -y jq)'
+    return 1
+  fi
+  if ! jq -e -s '
     length == 1 and (.[0] | type == "object" and
       .schema_version == "1" and
       (.verified_at | type == "string" and test("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$")) and
@@ -105,7 +130,8 @@ ew_check_verify() {
     printf 'VERIFY evidence reports FAIL'; return 1
   fi
   head=$(git -C "$target" rev-parse --verify HEAD 2>/dev/null || printf 'no-commits')
-  if [ "$(jq -r '.git_head' "$evidence")" != "$head" ]; then
+  recorded=$(jq -r '.git_head' "$evidence")
+  if [ "$recorded" != "$head" ] && ! ew_snapshot_still_current "$target" "$recorded"; then
     printf 'VERIFY evidence has stale Git HEAD'; return 1
   fi
   if [ "$(jq -r '.git_tree_dirty' "$evidence")" != false ]; then

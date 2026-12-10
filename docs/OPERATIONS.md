@@ -174,20 +174,21 @@ not an append-only history, signed attestation, output archive, or evidence
 of independent review. Do not run concurrent verifications on the same
 project: atomic replacement prevents partial JSON, not last-writer races.
 
-**Committing a snapshot makes it stale by construction.** `VERIFY.json`
-and `HANDOFF.md` record the HEAD they were produced at. Committing either
-file creates a new commit, so the committed copy always names the
-*parent* commit and `read-handoff.sh` reports it as stale from then on.
-That is correct behavior, not a bug to fix by editing the file. Two
-workable patterns:
+**Committing snapshots (EW-METH-04).** `VERIFY.json` and `HANDOFF.md`
+record the HEAD they were produced at, so a committed copy names the
+commit before it. The checks accept that: a recorded commit still counts
+as current when it is an ancestor of HEAD and every file changed since is
+one of E-W's records (`HANDOFF.md`, `VERIFY.json`, `APPROVALS.log` under
+`.engineering-workflow/`). Any other change, even one line, or a recorded
+commit that is not an ancestor of HEAD (rebase, another branch), makes
+them stale. Two patterns:
 
-- **Local snapshots (recommended):** keep both files untracked by adding
-  `VERIFY.json` and `HANDOFF.md` to `.engineering-workflow/.gitignore`,
-  and regenerate them in each working copy. The checks read them from
-  disk either way. This repository uses this pattern.
-- **Transported snapshots:** commit them when another machine or agent
-  needs them, accepting that they describe the previous commit. Rerun
-  VERIFY after checkout before relying on them.
+- **Transported snapshots (default):** commit them, so the handoff and
+  its evidence travel between machines through git. This repository uses
+  this pattern.
+- **Local snapshots:** keep both untracked by adding them to
+  `.engineering-workflow/.gitignore`, for work that never leaves one
+  machine. The checks read them from disk either way.
 
 ## Handoff
 
@@ -232,7 +233,8 @@ detected by this advisory check.
 ### Evidence checks in handoffs
 
 For `--stage verify`, `review`, `document`, `handoff`, or `commit`, generation
-warns on stderr if evidence is absent, malformed, FAIL, stale by HEAD, or
+warns on stderr if evidence is absent, malformed, FAIL, stale (see
+"Committing snapshots" above), or
 records a dirty tree. This remains advisory to preserve existing workflows.
 The reader warns for those problems when evidence exists; missing evidence
 alone does not warn in the reader (legacy compatibility). Neither operation
@@ -244,7 +246,8 @@ engineering-workflow handoff generate /path/to/project \
 ```
 
 `--require-verify` opts into a hard gate at **any** stage: the evidence must
-be structurally valid, PASS, for current HEAD and record `git_tree_dirty:
+be structurally valid, PASS, current (HEAD, or HEAD reached only by
+committing E-W's records) and record `git_tree_dirty:
 false`. The current tree must also be clean under the same exclusions, so
 edits after a clean run cannot bypass the gate. Failure exits `1` before
 approval-log append, backup, or handoff write. Schema/status validation

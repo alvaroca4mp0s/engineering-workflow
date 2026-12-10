@@ -1,0 +1,9 @@
+{
+  "schema_version": "1",
+  "verified_at": "2026-12-10T13:26:29Z",
+  "git_head": "c8f7ce56934251ac84f62c77b22c6172a4b7b283",
+  "git_tree_dirty": false,
+  "command": "./tests/run.sh",
+  "exit_code": 0,
+  "status": "PASS"
+}

@@ -10,11 +10,15 @@ the decision.
 |---|---|---|
 | **LOW** | Documentation, comments, trivial/cosmetic changes, non-functional config | `verify` |
 | **MEDIUM** | Ordinary application code, no security/data/infra boundary crossed | `verify` + self-review against the deslop checklist (below) |
-| **HIGH** | Persistence/schema changes, security-relevant code, infrastructure | `verify` + independent review **in a fresh context** + design doc (see `OVERVIEW.md`) |
-| **CRITICAL** | Production data, privilege escalation, production deployment, recovery/rollback procedures | HIGH gates, with an adversarial review + **explicit human approval, recorded as a durable artifact** |
+| **HIGH** | Persistence/schema changes, security-relevant code, infrastructure, code that writes to external systems or devices | `verify` + independent review **in a fresh context** + design doc (see `OVERVIEW.md`) |
+| **CRITICAL** | Production data, privilege escalation, production deployment, recovery/rollback procedures, code that acts on physical processes or equipment in operation | HIGH gates, with an adversarial review + **explicit human approval, recorded as a durable artifact** |
 
 ## Rules
 
+- **Classify by what the change can affect, not by its technology.**
+  Reading is lower risk than writing; writing to a test system is lower
+  than writing to one in operation. The same rule covers a write to a
+  PLC in a plant and a publish to a live online store.
 - **Gates are deterministic where possible.** `verify` always means: run
   the project's declared command and check its exit code. It never means
   an agent asserting success.
