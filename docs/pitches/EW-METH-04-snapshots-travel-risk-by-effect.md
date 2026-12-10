@@ -1,6 +1,6 @@
 # EW-METH-04 — Snapshots that travel; risk by what the code can affect
 
-Status: pitch — awaiting the author's decision
+Status: accepted 2026-12-10 — implemented on `feat/ew-meth-04`
 Risk: MEDIUM (shell logic in `common.sh`, methodology text, this repo's
 ignore rules)
 Base commit: `894c4cb` (main)
@@ -110,4 +110,5 @@ commit is.**
 
 ## Decision
 
-Pending: accept, reshape, or drop. Author: Álvaro.
+- 2026-12-10, Álvaro: accepted as written, including `APPROVALS.log` in
+  the exempt set and this repository tracking its snapshots again.

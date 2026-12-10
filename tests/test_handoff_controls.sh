@@ -72,7 +72,10 @@ head=$(git -C "$PROJ" rev-parse HEAD)
 printf -- '- Git HEAD: %s\n' "$head" > "$EW/HANDOFF.md"
 "$READ" "$PROJ" > /dev/null 2> "$SANDBOX/warnings"
 assert_eq '' "$(< "$SANDBOX/warnings")"
-git -C "$PROJ" commit -q --allow-empty -m 'advance HEAD'
+# A code change makes the handoff stale; a snapshot-only commit would not
+# (EW-METH-04, covered in test_snapshot_commits.sh).
+printf 'change\n' >> "$PROJ/README.md"
+git -C "$PROJ" commit -q -am 'advance HEAD with a code change'
 "$READ" "$PROJ" > "$SANDBOX/read" 2> "$SANDBOX/warnings"
 assert_contains "$SANDBOX/warnings" 'stale handoff'
 assert_contains "$SANDBOX/read" "$head"
