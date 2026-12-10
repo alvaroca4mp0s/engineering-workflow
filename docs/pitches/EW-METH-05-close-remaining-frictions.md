@@ -1,6 +1,6 @@
 # EW-METH-05 — Close the remaining modbus-sim frictions
 
-Status: accepted 2026-12-10 — implemented on `feat/ew-meth-05`
+Status: accepted 2026-12-10 — done; ready to integrate
 Risk: MEDIUM (adapter templates, pitch and runbook templates, README)
 Base commit: `81fbfca` (main)
 
@@ -89,3 +89,7 @@ One working session.
 ## Decision
 
 - 2026-12-10, Álvaro: accepted as written.
+- 2026-12-10, Álvaro: author's check passed. In a new Claude Code session
+  in this repository, `/memory` listed `./CLAUDE.md` with `AGENTS.md`
+  marked "@-imported": the rules load through the import, so item 3
+  (F2) stays.
