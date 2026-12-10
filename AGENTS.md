@@ -53,3 +53,5 @@ Code that breaks these is a review finding (deslop checklist, item 4).
 - What we don't do: no lifecycle state machine; no validation of documents'
   content; no feature without a friction or finding that asks for it
   (pitch EW-METH-03).
+- Merging to `main`: VERIFY passes on the author's Mac (bash 3.2, BSD
+  tools) before the merge (pitch EW-CI-01).

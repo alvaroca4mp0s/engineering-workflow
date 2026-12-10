@@ -1,12 +1,16 @@
-# Runs the suite on both ends of the supported bash range:
-#   - Ubuntu 24.04: bash 5.2, GNU userland (patsub_replacement on by default)
-#   - macOS: /bin/bash 3.2, BSD userland (the declared minimum)
+# Runs the suite on both ends of the supported bash range (EW-CI-01):
+#   - Ubuntu 24.04: bash 5.2, GNU userland. Every push and pull request.
+#   - macOS: /bin/bash 3.2, BSD userland (the declared minimum). Only on
+#     pushes to main and on demand ("Run workflow"), because GitHub's
+#     macOS arm64 runners are scarce. Before a merge, the author's Mac
+#     VERIFY covers bash 3.2 (see docs/MAINTENANCE.md).
 name: test
 
 on:
   push:
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -16,28 +20,29 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: ubuntu-24.04
-            path_prefix: ""
-          - os: macos-latest
-            # Runner images ship a newer bash via Homebrew; put the system
-            # /bin first so `bash` and `#!/usr/bin/env bash` resolve to 3.2.
-            path_prefix: "/bin:"
+        os: ${{ ((github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch') && fromJSON('["ubuntu-24.04", "macos-latest"]') || fromJSON('["ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
+    # Guards a hung run. It does not shorten the wait for a runner: GitHub
+    # counts it from when the job starts, not while it is queued.
+    timeout-minutes: 10
+    env:
+      # Runner images ship a newer bash via Homebrew; on macOS put the system
+      # /bin first so `bash` and `#!/usr/bin/env bash` resolve to 3.2.
+      PATH_PREFIX: ${{ startsWith(matrix.os, 'macos') && '/bin:' || '' }}
     steps:
       - uses: actions/checkout@v5
       - name: Versions
         run: |
-          export PATH="${{ matrix.path_prefix }}$PATH"
+          export PATH="$PATH_PREFIX$PATH"
           bash --version | head -1
           git --version
           jq --version
           command -v shellcheck && shellcheck --version | head -2 || echo "shellcheck: not installed"
       - name: Build (bash -n, as declared in the contract)
         run: |
-          export PATH="${{ matrix.path_prefix }}$PATH"
+          export PATH="$PATH_PREFIX$PATH"
           bash -n bin/engineering-workflow scripts/*.sh scripts/handoff/*.sh scripts/lib/*.sh tests/*.sh tests/lib/*.sh
       - name: Test
         run: |
-          export PATH="${{ matrix.path_prefix }}$PATH"
+          export PATH="$PATH_PREFIX$PATH"
           ./tests/run.sh

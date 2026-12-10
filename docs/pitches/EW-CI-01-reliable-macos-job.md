@@ -1,7 +1,7 @@
 # EW-CI-01 — A macOS CI job that does not block work
 
-Status: pitch — awaiting the author's decision
-Risk: MEDIUM, proposed (see Bridge to E-W: the author confirms or raises it)
+Status: accepted 2026-12-10 — implemented on `feat/ew-ci-01`
+Risk: MEDIUM (confirmed by the author on acceptance)
 Base commit: `952b146` (main)
 
 ## Problem
@@ -93,4 +93,11 @@ paragraph of docs.
 
 ## Decision
 
-Pending: accept, reshape, or drop. Author: Álvaro.
+- 2026-12-10, Álvaro: accepted as written: risk MEDIUM, and the merge
+  convention ratified.
+- 2026-12-10, implementation finding: item 3 was wrong about what a
+  timeout does. GitHub's `timeout-minutes` counts from when the job
+  starts on a runner, not while it waits in the queue, so it cannot end
+  a job that never gets a runner (GitHub itself gave up after about 15
+  minutes on 2026-12-10). The timeout stays as a guard against a hung
+  run; the docs and the workflow comment say what it does not do.

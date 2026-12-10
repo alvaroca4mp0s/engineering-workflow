@@ -41,10 +41,19 @@ but never fail the suite. Install it with `brew install shellcheck`
 
 The minimum is bash 3.2; nothing requires a newer bash. Still, some
 expansions behave differently on bash >= 5.2 (see
-`tests/test_render_template.sh`), so CI (`.github/workflows/test.yml`)
-runs the build check and the suite on every push, on both ends of the
-range: Ubuntu 24.04 (bash 5.2, GNU tools) and macOS with the system
-`/bin/bash` 3.2 (BSD tools).
+`tests/test_render_template.sh`), so both ends of the range are checked
+(EW-CI-01):
+
+| Check | Covers | When |
+|---|---|---|
+| CI, Ubuntu 24.04 (`.github/workflows/test.yml`) | bash 5.2, GNU tools | every push and pull request |
+| CI, macOS with the system `/bin/bash` | bash 3.2, BSD tools | pushes to `main`; on demand with "Run workflow" in the Actions tab |
+| VERIFY on the author's Mac | bash 3.2, BSD tools | before every merge to `main` |
+
+The macOS CI job is not run on branch pushes because GitHub's macOS arm64
+runners are scarce: on 2026-12-10 a job was cancelled three times without
+ever getting a runner. Its timeout guards a hung run; it does not shorten
+the wait for a runner, which GitHub does not count.
 
 ## VERIFY evidence (EW-GOV-01B)
 
