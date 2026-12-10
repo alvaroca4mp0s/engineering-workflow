@@ -9,18 +9,18 @@
 
 # Handoff
 
-- Generated at: 2026-12-09T02:53:42Z
+- Generated at: 2026-12-10T00:53:22Z
 - Stage: commit
 - Risk: MEDIUM
-- Git branch: feat/ew-meth-01
-- Git HEAD: 4d4c7a0
+- Git branch: feat/ew-meth-02
+- Git HEAD: 859e2cc
 
 ## Note
 
-EW-METH-01 implemented on branch feat/ew-meth-01 (4d4c7a0), VERIFY PASS clean. Design: docs/designs/EW-METH-01-explicit-purposes.md. Self-review (deslop) done; 1 finding accepted and fixed. PENDING: push — this machine has no GitHub write access (no SSH key, no gh); push from another machine and merge to main. Pending finding (pre-existing, out of scope): unchecked cp of vendored methodology in init-project.sh. Next: EW-METH-02 (migrate plataforma-eventos from EGM), EW-METH-03 (Spanish outreach docs).
+EW-METH-02 done locally: plataforma-eventos adopted EW on branch chore/adopta-ew (caf7555), VERIFY PASS clean. Design+result: docs/designs/EW-METH-02-migrate-plataforma-eventos.md. PENDING: push feat/ew-meth-02 (GitHub) and chore/adopta-ew (GitLab), merges; human decision on /ship ban in plataforma-eventos. Next: EW-METH-03 (Spanish outreach docs); pre-existing unchecked cp in init-project.sh.
 
 ## Git status at generation time
 
 ```
- M .engineering-workflow/VERIFY.json
+(clean)
 ```
