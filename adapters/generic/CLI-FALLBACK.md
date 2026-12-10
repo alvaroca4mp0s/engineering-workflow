@@ -7,11 +7,12 @@ Codex, no plugin required.
 Read, in order:
 
 1. `.engineering-workflow/workflow.config.json` (contract)
-2. `openspec/` if present
-3. `git log` / `git status`
-4. Run the `commands.verify` command from the contract yourself and read
+2. `docs/pitches/` — the accepted pitch for the current work
+3. `openspec/` if present
+4. `git log` / `git status`
+5. Run the `commands.verify` command from the contract yourself and read
    its exit code and output — do not trust a summary of it.
-5. `.engineering-workflow/HANDOFF.md` if present (disposable note, not a
+6. `.engineering-workflow/HANDOFF.md` if present (disposable note, not a
    source of truth)
 
 Follow the lifecycle and risk gates in `methodology/OVERVIEW.md` and

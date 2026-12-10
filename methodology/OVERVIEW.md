@@ -32,8 +32,10 @@ DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → DOCUMENT →
 
 - **DISCOVER** — understand the current state of the system and the problem
   before proposing changes. Read code, tests, docs, and prior decisions.
-- **SHAPE** — turn an ambiguous request into a bounded proposal. Identify
-  what is in scope, what is out, and what trade-offs are being made.
+- **SHAPE** — turn an ambiguous request into a bounded proposal: a pitch
+  (see Pitches below) that states the problem, the appetite, what is in
+  and out of scope, and the trade-offs. SHAPE ends when the author
+  accepts it.
 - **SPEC** — write down what will change and why, in a form durable enough
   to survive a context reset. A spec tool (e.g. OpenSpec) MAY be used here;
   it is never required.
@@ -70,8 +72,8 @@ DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → DOCUMENT →
    always describes the commit before it (see `docs/OPERATIONS.md`).
 8. ADRs and documentation preserve durable decisions and their reasoning.
 9. Any agent must be able to replace another without manually
-   reconstructing context by hand — by reading the spec, git history,
-   tests, docs, and handoff, in that order.
+   reconstructing context by hand — by reading the pitch, the spec (if
+   any), git history, tests, docs, and handoff, in that order.
 10. The methodology is independent of programming language and framework.
 11. The concrete commands for verify/test/build belong to the project, and
     are declared in that project's `workflow.config.json` — never hardcoded
@@ -84,14 +86,30 @@ DISCOVER → SHAPE → SPEC → IMPLEMENT → VERIFY → REVIEW → DOCUMENT →
 14. The depth of review must be proportional to risk. Not every change
     needs the same scrutiny.
 
+## Pitches
+
+Each deliverable (a bet, not a commit) starts from a Shape Up pitch in
+`docs/pitches/<ID>.md`, with these sections: Problem · Appetite ·
+Solution · Rabbit holes · No-gos · Bridge to E-W (risk level; what "done"
+means, as evidence; the project conventions this pitch sets) · Decision.
+Template: `templates/PITCH.md.template` in the engineering-workflow clone.
+Changes inside an accepted pitch need no new pitch; LOW work needs none.
+
+An agent may draft a pitch; the author's acceptance makes its decisions
+the author's own. That is where the "Project conventions" in `AGENTS.md`
+come from: they are derived from accepted pitches, not asked for after
+the code exists.
+
 ## Design docs
 
-HIGH and CRITICAL work starts from a design doc in `docs/designs/<ID>.md`
-with these sections: Goal and out of scope · Verified state (facts with
-`file:line` or a command, kept apart from hypotheses) · Design · Criteria
-and tests · Review · Approval · Result. MEDIUM work needs only a clear
-commit message. `HANDOFF.md` may point to a design doc but never holds
-one: it is disposable, a design is not.
+HIGH and CRITICAL work adds a design doc in `docs/designs/<ID>.md` with
+these sections: Pitch (a link, plus any scope the design adds) · Verified
+state (facts with `file:line` or a command, kept apart from hypotheses) ·
+Design · Criteria and tests · Review · Approval · Result. The pitch says
+what and why; the design says how, and never copies the pitch. MEDIUM
+work needs no design doc. `HANDOFF.md` may
+point to a pitch or a design doc but never holds one: it is disposable,
+they are not.
 
 ## RUNBOOK.md
 

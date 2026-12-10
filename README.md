@@ -64,7 +64,7 @@ HANDOFF / COMMIT
 ```
 
 - **DISCOVER** — understand the current state before proposing changes.
-- **SHAPE** — turn an ambiguous request into a bounded proposal.
+- **SHAPE** — turn an ambiguous request into a bounded proposal: a Shape Up pitch in `docs/pitches/`, accepted by the author.
 - **SPEC** — write down what will change and why (OpenSpec or plain prose; optional).
 - **IMPLEMENT** — make the change.
 - **VERIFY** — run the project's own declared command; check its exit code.

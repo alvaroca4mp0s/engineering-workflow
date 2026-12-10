@@ -6,12 +6,14 @@ any work, read, in this order:
 
 1. `.engineering-workflow/workflow.config.json` — the project contract:
    verify/test/build commands, default risk level, spec tool in use.
-2. `openspec/` (if `spec_tool.type` is `openspec` in the contract) — the
+2. `docs/pitches/` — the accepted pitch for the current work: the
+   problem, its scope, its no-gos, and what "done" means.
+3. `openspec/` (if `spec_tool.type` is `openspec` in the contract) — the
    current specification of work.
-3. `git log` and `git status` — what has already changed.
-4. The project's own test/verify output — never assume tests pass without
+4. `git log` and `git status` — what has already changed.
+5. The project's own test/verify output — never assume tests pass without
    running the command declared in the contract.
-5. `.engineering-workflow/HANDOFF.md`, if present — a **disposable**
+6. `.engineering-workflow/HANDOFF.md`, if present — a **disposable**
    operational note from a previous session. It accelerates continuity but
    is never a durable source of truth; if it conflicts with git/tests/docs,
    those win.
@@ -39,11 +41,15 @@ Before ending a session with incomplete work, update
 
 ## Project conventions
 
-Filled in by the project's author, not by an agent. Code that breaks
-these is a review finding (deslop checklist, item 4).
+Filled in by the project's author, not by an agent, derived from the
+accepted pitches in `docs/pitches/` (their no-gos and "Bridge to E-W").
+Code that breaks these is a review finding (deslop checklist, item 4).
 
 - Patterns and structure:
 - Naming:
 - Error handling and fault-code prefix (see `RUNBOOK.md`):
-- Dependency policy:
-- What we don't do:
+- Dependency policy: bash 3.2+, git and jq only; anything else is optional
+  and detected, never required (pitch EW-METH-03).
+- What we don't do: no lifecycle state machine; no validation of documents'
+  content; no feature without a friction or finding that asks for it
+  (pitch EW-METH-03).

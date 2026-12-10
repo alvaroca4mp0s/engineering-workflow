@@ -182,4 +182,5 @@ if [ "$conflicts" -gt 0 ]; then
 fi
 
 ew_log_info "init complete"
+ew_log_info "next: shape the first deliverable as a pitch in docs/pitches/ (template: $EW_REPO_ROOT/templates/PITCH.md.template)"
 exit 0

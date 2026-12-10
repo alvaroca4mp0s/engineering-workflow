@@ -1,6 +1,6 @@
 # EW-METH-03 — SHAPE produces a pitch
 
-Status: pitch — awaiting the author's decision
+Status: accepted 2026-12-10 — implemented on `feat/ew-meth-03`
 Risk: MEDIUM (methodology text, two adapter templates, one new template)
 Base commit: `2f93214` (main)
 Format: Shape Up pitch. It is also the first example of what this pitch
@@ -106,4 +106,5 @@ No-gos), do not extend the time.
 
 ## Decision
 
-Pending: accept, reshape, or drop. Author: Álvaro.
+- 2026-12-10, Álvaro: accepted as written, including the two conventions
+  in Bridge to E-W.
